@@ -1,0 +1,46 @@
+# This is a Databricks asset bundle definition for alchemy.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: dab-template
+  databricks_cli_version: ">=0.279.0"
+
+variables:
+  bundle_env:
+    description: "The target environment for the bundle deployment."
+    default: dev
+  user_prefix:
+    description: "User prefix for table names (Used in local deployments only by setting the value in the _local target ymls). If set, enables local development mode by using prefixed(isolated) tables"
+    default: ""
+
+# artifacts:
+#   python_artifact:
+#     type: whl
+#     build: uv build --wheel
+artifacts:
+  catalog_setup:
+    # type: whl
+    path: .
+    build: |
+      powershell -ExecutionPolicy Bypass -File ./check_catalog.ps1 ${var.catalog_name} "ninadscratch"
+
+# resources:
+#   jobs:
+#     catalog_init:
+#       name: init-catalog
+#       tasks:
+#         - task_key: create_catalog
+#           notebook_task:
+#             notebook_path: resources/catalogs.py
+#             base_parameters:
+#               catalog_name: ${var.catalog_name}
+#           new_cluster:
+#             spark_version: 15.4.x-scala2.12
+#             node_type_id: Standard_DS3_v2
+#             num_workers: 1
+
+include:
+  - resources/*.yml
+  - resources/alerts/*.yml
+  - /*.yml
+  # Environment-specific configurations
+  - environments/*.yml
